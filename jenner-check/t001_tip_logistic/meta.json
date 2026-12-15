@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_tip_logistic",
+  "source_file": "analysingData.sas",
+  "source_blob_sha": "42e655b8eab37497dca48ba9d4c731241e975971",
+  "source_commit": "cc77ab73b47dc1a1209361f44dcbd66c8d290986",
+  "notes": "Their full analysis (import, PROC PRINT, PROC FREQ, two PROC LOGISTIC fits). tip.csv is not in the repo, so autoexec.sas writes 96 sample rows to tip.csv and the only script edit is the datafile path, from the original absolute path to tip.csv."
+}

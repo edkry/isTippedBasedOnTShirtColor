@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-15T09:55:00Z",
+  "_captured_run_id": "r_069d607651ba42b38469b03a23c0a6ec",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "96 rows created in PROJEKT.KET from tip.csv.",
+    "The data set PROJEKT.KET has 74 observations and 8 variables.",
+    "The data set PROJEKT.KET1 has 63 observations and 8 variables.",
+    "PROCEDURE LOGISTIC used"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
