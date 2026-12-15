@@ -1,0 +1,109 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* sample rows standing in for tip.csv, which is not in the repo */
+4          libname projekt ".";
+NOTE: Libref PROJEKT was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_069d607651ba42b38469b03a23c0a6ec
+5          filename tipcsv "tip.csv";
+6          data _null_;
+7          file tipcsv;
+8          input;
+9          put _infile_;
+10         datalines;
+108        ;
+109        run;
+NOTE: Writing to fileref tipcsv (/tmp/work/r_069d607651ba42b38469b03a23c0a6ec/tip.csv)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+110
+111        * Importing data files;
+112        proc import datafile="tip.csv"
+113        out=projekt.ket dbms=csv replace;
+114        getnames=yes;
+115        run;
+96 rows created in PROJEKT.KET from tip.csv.
+NOTE: PROJEKT.KET data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+116
+117        * Checking the data file;
+118        proc print data=projekt.ket;
+119        run;
+
+NOTE: There were 96 observations read from the data set PROJEKT.KET.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+120
+121        * Removing unnecessary variables and removing every observation where male = 0, which means we're going to analyze the data only where the customer is male.;
+122        data projekt.ket;
+123        set projekt.ket;
+124        drop  sampsz;
+125        if male = 0 then delete;
+126        run;
+
+NOTE: There were 96 observations read from the data set PROJEKT.KET.
+NOTE: The data set PROJEKT.KET has 74 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+127
+128        * Checking if we have enough observations for each group.;
+129        proc freq data=projekt.ket;
+130        tables tipnum * color;
+131        run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+132
+133        * Creating the first logistic regression model and checking if every independent variable is statistically significant.;
+134        proc logistic data=projekt.ket;
+135        class black white green  blue yellow;
+136        model tipnum(event="1") = black white green blue yellow;
+137        run;
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+138
+139        * Since yellow is statistically insignificant, I'm removing all the observations where waiter's or waitress' T-shirt is yellow.;
+140        data projekt.ket1;
+141        set projekt.ket;
+142        if yellow = 1 then delete;
+143        run;
+
+NOTE: There were 74 observations read from the data set PROJEKT.KET.
+NOTE: The data set PROJEKT.KET1 has 63 observations and 8 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+144
+145        * Creating logistic regression model and checking if every assumption is met.;
+146        proc logistic data= projekt.ket1;
+147        class black white green  blue;
+148        model tipnum(event="1") =  black white green  blue /
+149        iplots ctable cl;
+150        run;
+NOTE: PROCEDURE LOGISTIC used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
